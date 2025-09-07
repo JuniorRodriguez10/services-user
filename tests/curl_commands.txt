@@ -1,0 +1,34 @@
+API_BASE="https://xxxx.execute-api.us-east-1.amazonaws.com/dev"
+
+# 1) Register
+curl -s -X POST $API_BASE/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Jane","lastName":"Doe","email":"jane@doe.com","password":"1234567890","document":"1234567890"}'
+
+# Response -> { "userId": "<uuid>" }
+
+# 2) Login (use same email/password)
+curl -s -X POST $API_BASE/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"jane@doe.com","password":"1234567890"}'
+
+# Response -> { "token": "..." }
+# Save token for next steps:
+TOKEN="ey..."
+
+# 3) Update profile
+curl -s -X PUT $API_BASE/profile/<USER_UUID> \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"address":"Cll 55B","phone":"0987654321"}'
+
+# 4) Upload avatar (small base64 example)
+B64="iVBORw0KGgoAAAANSUhEUgAAAAUA..." # (shortened)
+curl -s -X POST $API_BASE/profile<USER_UUID>/avatar \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d "{\"image\":\"$B64\",\"fileType\":\"image/png\"}"
+
+# 5) Get profile
+curl -s -X GET $API_BASE/profile/<USER_UUID> \
+  -H "Authorization: Bearer $TOKEN"
